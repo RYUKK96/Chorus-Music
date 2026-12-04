@@ -119,6 +119,8 @@ fun NavGraphBuilder.navigationBuilder(
     composable("stats") {
         StatsScreen(navController)
     }
+    
+composable("wrapped") { pushkar.chorus.music.ui.screens.wrapped.WrappedScreen(navController) }
 
     composable("mood_and_genres") {
         MoodAndGenresScreen(navController, scrollBehavior)

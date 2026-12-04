@@ -1,0 +1,36 @@
+name: Build Chorus Wrapped APK
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+      - name: Build Installable APK
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+      - name: Collect APK files
+        run: |
+          mkdir -p built-apks
+          find app/build/outputs/apk -name "*.apk" -exec cp {} built-apks/ \;
+          ls -lh built-apks/
+      - name: Upload Chorus Wrapped APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: chorus-music-wrapped-apk
+          path: built-apks/*.apk
+          retention-days: 30
+          

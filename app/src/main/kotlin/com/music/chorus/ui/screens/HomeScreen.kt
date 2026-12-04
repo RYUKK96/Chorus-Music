@@ -915,6 +915,8 @@ fun HomeScreen(
     LaunchedEffect(forgottenFavorites) {
         forgottenFavoritesLazyGridState.scrollToItem(0)
     }
+    
+pushkar.chorus.music.ui.screens.wrapped.WrappedYearEndPopup(navController = navController)
 
     PullToRefreshBox(
         state = pullRefreshState,

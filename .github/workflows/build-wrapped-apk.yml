@@ -18,23 +18,23 @@ jobs:
           distribution: 'temurin'
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
-      - name: Generate Debug Keystore
-        run: |
-          mkdir -p ~/.android
-          keytool -genkeypair -v -keystore ~/.android/debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
-      - name: Build Installable APK
+      - name: Build & Sign Release APK
         run: |
           chmod +x gradlew
-          ./gradlew assembleDebug --no-daemon
-      - name: Collect APK files
-        run: |
+          ./gradlew assembleRelease --no-daemon
           mkdir -p built-apks
-          find app/build/outputs/apk -name "*.apk" -exec cp {} built-apks/ \;
+          BUILD_TOOLS=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n 1)
+          keytool -genkeypair -v -keystore release.keystore -storepass chorus123 -alias chorus -keypass chorus123 -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Chorus Wrapped,O=Chorus,C=US"
+          for apk in $(find app/build/outputs/apk -name "*.apk"); do
+            base=$(basename "$apk" .apk)
+            "$BUILD_TOOLS/zipalign" -p -f 4 "$apk" "built-apks/${base}-aligned.apk"
+            "$BUILD_TOOLS/apksigner" sign --ks release.keystore --ks-pass pass:chorus123 --key-pass pass:chorus123 --ks-key-alias chorus --out "built-apks/${base}-signed.apk" "built-apks/${base}-aligned.apk"
+            rm -f "built-apks/${base}-aligned.apk"
+          done
           ls -lh built-apks/
       - name: Upload Chorus Wrapped APK
         uses: actions/upload-artifact@v4
         with:
           name: chorus-music-wrapped-apk
-          path: built-apks/*.apk
+          path: built-apks/*-signed.apk
           retention-days: 30
-          

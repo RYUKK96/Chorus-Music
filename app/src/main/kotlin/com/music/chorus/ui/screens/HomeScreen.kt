@@ -959,6 +959,12 @@ pushkar.chorus.music.ui.screens.wrapped.WrappedYearEndPopup(navController = navC
                 state = lazylistState,
                 contentPadding = LocalPlayerAwareWindowInsets.current.asPaddingValues()
             ) {
+                item(key = "wrapped_banner") {
+    pushkar.chorus.music.ui.screens.wrapped.WrappedYearEndBanner(
+        navController = navController,
+        alwaysShow = true,
+    )
+}
                 if (isOffline) {
                     item(key = "offline_mode_card") {
                         OfflineModeCard(navController = navController)
